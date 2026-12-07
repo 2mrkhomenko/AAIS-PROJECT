@@ -82,14 +82,14 @@ The full design above is the ideal scope. Given data and time limits, we build i
 
 | # | Role | Responsibilities | Member |
 |---|---|---|---|
-| 1 | **Project lead & strategy design** | Research question, common framework across asset classes, definition of "abnormal" activity, final report and presentation structure | TBD |
+| 1 | **Model validator & research lead** | Sets the common framework and the validation standards. Reviews each asset-class model independently: data checks (look-ahead bias, survivorship bias, timezone alignment), methodology review, statistical significance (t-stats, multiple-testing / data-snooping corrections), robustness to windows and thresholds, out-of-sample tests, reproducibility. Writes the validation section of the final report | TBD |
 | 2 | **Equities analyst** | S&P 500 data: prices, Wikipedia pageviews, GDELT company news, earnings dates and index changes | TBD |
 | 3 | **REITs analyst** | Choice of regional REITs, region-level GDELT data, FEMA/NOAA disasters, regional macro releases, Fed decisions | TBD |
 | 4 | **Commodities analyst** | Oil and gold prices, GDELT commodity news, GPR and EPU indices, OPEC+ decision calendar | TBD |
 | 5 | **Crypto analyst** | BTC/ETH prices, Wikipedia pageviews, Fear & Greed Index, crypto event list (hacks, collapses, ETF/SEC decisions) | TBD |
 | 6 | **Backtesting & data engineering** | Shared data pipeline (GDELT, Wikipedia API), common backtest engine and performance metrics, repo structure and code review | TBD |
 
-Each asset-class analyst runs the shared backtest on their own data. The project lead and the backtesting owner make sure results are comparable across classes.
+Each asset-class analyst builds and backtests the strategy on their own data using the shared engine. The model validator challenges every result before it goes into the report, and the backtesting owner makes sure results are comparable across classes.
 
 ## Repository structure (proposed)
 
@@ -109,6 +109,77 @@ Each asset-class analyst runs the shared backtest on their own data. The project
 ├── reports/            # figures, tables, final report
 └── README.md
 ```
+
+## Setup
+
+The project uses [uv](https://docs.astral.sh/uv/) to manage Python and packages, so everyone works with the same versions. A `requirements.txt` is also provided for those who prefer plain `pip` or Google Colab.
+
+### Option A: uv (recommended)
+
+**1. Install uv (once per computer)**
+
+Windows (cmd or PowerShell):
+```cmd
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+macOS (Terminal):
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+or, with Homebrew: `brew install uv`
+
+Restart the terminal afterwards and check: `uv --version`
+
+**2. Clone the repository and create the environment (same on both systems)**
+```bash
+git clone https://github.com/2mrkhomenko/AAIS-PROJECT.git
+cd AAIS-PROJECT
+uv sync
+```
+`uv sync` installs the right Python version and all packages into a local `.venv` folder.
+
+**3. Run notebooks**
+```bash
+uv run jupyter notebook
+```
+In VS Code, open the project folder and select the `.venv` interpreter as the notebook kernel.
+
+**Adding a package** (then commit `pyproject.toml` and `uv.lock`):
+```bash
+uv add <package-name>
+```
+
+### Option B: pip + venv
+
+Windows (cmd):
+```cmd
+git clone https://github.com/2mrkhomenko/AAIS-PROJECT.git
+cd AAIS-PROJECT
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+macOS (Terminal):
+```bash
+git clone https://github.com/2mrkhomenko/AAIS-PROJECT.git
+cd AAIS-PROJECT
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### Option C: Google Colab
+
+```python
+!git clone https://github.com/2mrkhomenko/AAIS-PROJECT.git
+%cd AAIS-PROJECT
+!pip install -r requirements.txt
+```
+
+> Whoever adds a package with `uv add` should also refresh `requirements.txt`:
+> `uv export --format requirements-txt > requirements.txt`
 
 ## Data sources
 
