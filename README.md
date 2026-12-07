@@ -112,9 +112,7 @@ Each asset-class analyst builds and backtests the strategy on their own data usi
 
 ## Setup
 
-The project uses [uv](https://docs.astral.sh/uv/) to manage Python and packages, so everyone works with the same versions. A `requirements.txt` is also provided for those who prefer plain `pip` or Google Colab.
-
-### Option A: uv (recommended)
+The project uses [uv](https://docs.astral.sh/uv/) to manage Python and packages, so everyone works with the same versions.
 
 **1. Install uv (once per computer)**
 
@@ -149,37 +147,6 @@ In VS Code, open the project folder and select the `.venv` interpreter as the no
 ```bash
 uv add <package-name>
 ```
-
-### Option B: pip + venv
-
-Windows (cmd):
-```cmd
-git clone https://github.com/2mrkhomenko/AAIS-PROJECT.git
-cd AAIS-PROJECT
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-macOS (Terminal):
-```bash
-git clone https://github.com/2mrkhomenko/AAIS-PROJECT.git
-cd AAIS-PROJECT
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-### Option C: Google Colab
-
-```python
-!git clone https://github.com/2mrkhomenko/AAIS-PROJECT.git
-%cd AAIS-PROJECT
-!pip install -r requirements.txt
-```
-
-> Whoever adds a package with `uv add` should also refresh `requirements.txt`:
-> `uv export --format requirements-txt > requirements.txt`
 
 ## Data sources
 
