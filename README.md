@@ -95,10 +95,10 @@ The full design above is the ideal scope. Given data and time limits, we build i
 | # | Role | Responsibilities | Member |
 |---|---|---|---|
 | 1 | **Team lead, data & model validator** | Prepares the data for all four asset classes and hands it to the analysts. At the end, validates and summarises the results | Mark |
-| 2 | **Equities analyst** | Analyses the data for S&P 500 stocks | TBD |
-| 3 | **REITs analyst** | Analyses the data for regional REITs | TBD |
-| 4 | **Commodities analyst** | Analyses the data for oil and gold | TBD |
-| 5 | **Crypto analyst** | Analyses the data for BTC and ETH | TBD |
+| 2 | **Equities analyst** | Analyses the data for S&P 500 stocks | Karyna |
+| 3 | **REITs analyst** | Analyses the data for regional REITs | Julia |
+| 4 | **Commodities analyst** | Analyses the data for oil and gold | Zukhra |
+| 5 | **Crypto analyst** | Analyses the data for BTC and ETH | Sofia |
 | 6 | **Backtesting** | Tests the analysts' work on historical data with chosen parameters and prepares the risk metrics | TBD |
 
 ## Repository structure (proposed)
