@@ -60,7 +60,8 @@ The data sources are flexible and can be changed or extended as the work goes on
 
 1. **Prepare the data.** The team lead collects about 10 years of prices, attention, sentiment and events for all four asset classes and hands them to the analysts in one common format (see [Shared data format](#shared-data-format)).
 2. **Analyse the data.** Each analyst works on their own asset class: identifies abnormal activity and relevant events, and builds signals from them.
-3. **Backtest.** The analysis is tested on historical data and compared with simple benchmarks (buy-and-hold, plain momentum), using standard risk-adjusted metrics (Sharpe, Sortino, max drawdown, hit rate, turnover).
+3. **Backtest.** The analysis is tested on historical data with chosen parameters and compared with simple benchmarks (buy-and-hold, plain momentum). This step produces the risk metrics (Sharpe, Sortino, max drawdown, hit rate, turnover).
+4. **Summarise.** The team lead brings the results together.
 
 ### Shared data format
 
@@ -93,12 +94,12 @@ The full design above is the ideal scope. Given data and time limits, we build i
 
 | # | Role | Responsibilities | Member |
 |---|---|---|---|
-| 1 | **Team lead & data** | Prepares the data for all four asset classes and hands it to the analysts | Mark |
+| 1 | **Team lead & data** | Prepares the data for all four asset classes, hands it to the analysts, and summarises the results | Mark |
 | 2 | **Equities analyst** | Analyses the data for S&P 500 stocks | TBD |
 | 3 | **REITs analyst** | Analyses the data for regional REITs | TBD |
 | 4 | **Commodities analyst** | Analyses the data for oil and gold | TBD |
 | 5 | **Crypto analyst** | Analyses the data for BTC and ETH | TBD |
-| 6 | **Backtesting** | Tests the analysts' work on historical data | TBD |
+| 6 | **Backtesting** | Tests the analysts' work on historical data with chosen parameters and prepares the risk metrics | TBD |
 
 ## Repository structure (proposed)
 
