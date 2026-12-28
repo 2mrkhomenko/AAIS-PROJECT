@@ -58,15 +58,9 @@ The data sources are flexible and can be changed or extended as the work goes on
 
 ## Methodology (planned)
 
-Items marked *(proposed)* are not agreed yet and need the team's confirmation.
-
-1. **Prepare the data** centrally for all four asset classes: about 10 years of daily prices, attention, sentiment and events in one common format (see [Shared data format](#shared-data-format)). Analysts receive ready-made tables and do not download data themselves.
-2. **Classify events.** Each analyst assigns the events in their asset class to types.
-3. **Define "abnormal" activity**, e.g. a z-score of attention or news volume against a rolling baseline. *(proposed)* Simple starting rule: attention is a spike when it is at least twice its 30-day average.
-4. **Build signals** from abnormal activity, with direction set by sentiment or event type. *(proposed)* Sentiment sets the direction, and events act as a filter or a weight.
-5. **Build risk metric tables** for each asset.
-6. **Backtest** the signals per asset class and compare with simple benchmarks (buy-and-hold, plain momentum).
-7. **Evaluate** with standard risk-adjusted metrics (Sharpe, Sortino, max drawdown, hit rate, turnover).
+1. **Prepare the data.** The team lead collects about 10 years of prices, attention, sentiment and events for all four asset classes and hands them to the analysts in one common format (see [Shared data format](#shared-data-format)).
+2. **Analyse the data.** Each analyst works on their own asset class: identifies abnormal activity and relevant events, and builds signals from them.
+3. **Backtest.** The analysis is tested on historical data and compared with simple benchmarks (buy-and-hold, plain momentum), using standard risk-adjusted metrics (Sharpe, Sortino, max drawdown, hit rate, turnover).
 
 ### Shared data format
 
@@ -81,15 +75,6 @@ One table per asset, with one row per date, delivered as an Excel file or a Pyth
 | `event` | Event on that date, if any |
 | `event_description` | Short description of the event |
 
-*(proposed)* Keep a separate attention column for each source (e.g. Wikipedia pageviews, Google Trends, news count), and use one shared list of event types across asset classes.
-
-### Portfolio and testing rules (proposed)
-
-- **Allocation:** start from an equal-weight portfolio, rebalance weekly, and tilt toward assets with positive signals.
-- **Comparison:** return, maximum drawdown and Sharpe ratio against the equal-weight portfolio.
-- **Out-of-sample test:** hold out the last one to two years and do not use them to choose rules or thresholds.
-- **No look-ahead:** each decision uses only information available at that time.
-
 Additional signals and models to combine with the information flow will be discussed later. Candidates include:
 - Technical indicators: moving averages, RSI and other oscillators, Bollinger Bands
 - Hype / diffusion models: SIR, Bass diffusion model
@@ -98,7 +83,6 @@ Additional signals and models to combine with the information flow will be discu
 
 The full design above is the ideal scope. Given data and time limits, we build it step by step:
 
-- [ ] **Pilot (proposed):** run the whole scheme on one asset, Bitcoin with Wikipedia pageviews, then repeat it for the others
 - [ ] **Phase 1 (MVP):** abnormal public attention + recent momentum
 - [ ] **Phase 2:** add news sentiment (GDELT) to set the signal direction
 - [ ] **Phase 3:** add specific events (earnings, OPEC+, disasters, regulatory news)
@@ -109,16 +93,12 @@ The full design above is the ideal scope. Given data and time limits, we build i
 
 | # | Role | Responsibilities | Member |
 |---|---|---|---|
-| 1 | **Model validator & research lead** | Sets the common framework, rules and timing, and the validation standards. Reviews each asset-class model independently: data checks (look-ahead bias, survivorship bias, timezone alignment), methodology review, statistical significance (t-stats, multiple-testing / data-snooping corrections), robustness to windows and thresholds, out-of-sample tests, reproducibility. Writes the validation section and assembles the final report *(timing and report assembly: proposed)* | TBD |
-| 2 | **Equities analyst** | S&P 500 stocks: event classification (earnings, index changes, news shocks), signal, risk metric tables | TBD |
-| 3 | **REITs analyst** | Choice of regional REITs, event classification (disasters, regional macro releases, Fed decisions), signal, risk metric tables | TBD |
-| 4 | **Commodities analyst** | Oil and gold: event classification (OPEC+ decisions), signal, risk metric tables | TBD |
-| 5 | **Crypto analyst** | BTC and ETH: event classification (hacks, collapses, ETF/SEC decisions), signal, risk metric tables | TBD |
-| 6 | **Backtesting** | Common backtest engine and performance metrics, repo structure and code review | TBD |
-
-**Data preparation** is a separate task, done once for all four asset classes: downloading prices, attention, sentiment and events, and handing the tables to the analysts in the shared format. It can be combined with one of the roles above.
-
-Each asset-class analyst builds the signal and risk metric tables on the prepared data. The signals are then backtested with the shared engine. The model validator challenges every result before it goes into the report, and the backtesting owner makes sure results are comparable across classes.
+| 1 | **Team lead & data** | Prepares the data for all four asset classes and hands it to the analysts | Mark |
+| 2 | **Equities analyst** | Analyses the data for S&P 500 stocks | TBD |
+| 3 | **REITs analyst** | Analyses the data for regional REITs | TBD |
+| 4 | **Commodities analyst** | Analyses the data for oil and gold | TBD |
+| 5 | **Crypto analyst** | Analyses the data for BTC and ETH | TBD |
+| 6 | **Backtesting** | Tests the analysts' work on historical data | TBD |
 
 ## Repository structure (proposed)
 
@@ -182,7 +162,6 @@ uv add <package-name>
 - **Prices:** Yahoo Finance
 - **GDELT:** news volume and tone
 - **Wikipedia Pageviews API:** public attention (data starts in mid-2015)
-- **Google Trends (proposed):** public attention
 - **SEC EDGAR:** earnings filings
 - **FEMA / NOAA:** natural disasters
 - **FRED:** macro data, Fed rates
