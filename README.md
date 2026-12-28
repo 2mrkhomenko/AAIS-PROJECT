@@ -102,7 +102,7 @@ Each asset-class analyst builds and backtests the strategy on their own data usi
 │   ├── reits/
 │   ├── commodities/
 │   └── crypto/
-├── src/
+├── src/aais_project/  # shared package: from aais_project.signals import ...
 │   ├── data/           # loaders: prices, GDELT, Wikipedia, events
 │   ├── signals/        # abnormal attention, sentiment, event signals
 │   └── backtest/       # backtest engine and metrics
