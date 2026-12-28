@@ -61,7 +61,7 @@ The data sources are flexible and can be changed or extended as the work goes on
 1. **Prepare the data.** The team lead collects about 10 years of prices, attention, sentiment and events for all four asset classes and hands them to the analysts in one common format (see [Shared data format](#shared-data-format)).
 2. **Analyse the data.** Each analyst works on their own asset class: identifies abnormal activity and relevant events, and builds signals from them.
 3. **Backtest.** The analysis is tested on historical data with chosen parameters and compared with simple benchmarks (buy-and-hold, plain momentum). This step produces the risk metrics (Sharpe, Sortino, max drawdown, hit rate, turnover).
-4. **Summarise.** The team lead brings the results together.
+4. **Validate and summarise.** The team lead validates the results (look-ahead and survivorship bias, statistical significance, robustness, out-of-sample tests) and brings them together.
 
 ### Shared data format
 
@@ -94,7 +94,7 @@ The full design above is the ideal scope. Given data and time limits, we build i
 
 | # | Role | Responsibilities | Member |
 |---|---|---|---|
-| 1 | **Team lead & data** | Prepares the data for all four asset classes, hands it to the analysts, and summarises the results | Mark |
+| 1 | **Team lead, data & model validator** | Prepares the data for all four asset classes and hands it to the analysts. At the end, validates and summarises the results | Mark |
 | 2 | **Equities analyst** | Analyses the data for S&P 500 stocks | TBD |
 | 3 | **REITs analyst** | Analyses the data for regional REITs | TBD |
 | 4 | **Commodities analyst** | Analyses the data for oil and gold | TBD |
