@@ -58,11 +58,23 @@ The data sources are flexible and can be changed or extended as the work goes on
 
 ## Methodology (planned)
 
-1. **Collect** attention, sentiment and event data for each asset class, aligned with daily prices.
-2. **Define "abnormal" activity**, e.g. a z-score of attention or news volume against a rolling baseline.
-3. **Build signals** from abnormal activity, with direction set by sentiment or event type.
-4. **Backtest** the signals per asset class and compare with simple benchmarks (buy-and-hold, plain momentum).
-5. **Evaluate** with standard risk-adjusted metrics (Sharpe, Sortino, max drawdown, hit rate, turnover).
+1. **Prepare the data.** The team lead collects about 10 years of prices, attention, sentiment and events for all four asset classes and hands them to the analysts in one common format (see [Shared data format](#shared-data-format)).
+2. **Analyse the data.** Each analyst works on their own asset class: identifies abnormal activity and relevant events, and builds signals from them.
+3. **Backtest.** The analysis is tested on historical data with chosen parameters and compared with simple benchmarks (buy-and-hold, plain momentum). This step produces the risk metrics (Sharpe, Sortino, max drawdown, hit rate, turnover).
+4. **Validate and summarise.** The team lead validates the results (look-ahead and survivorship bias, statistical significance, robustness, out-of-sample tests) and brings them together.
+
+### Shared data format
+
+One table per asset, with one row per date, delivered as an Excel file or a Python export:
+
+| Column | Content |
+|---|---|
+| `date` | Trading date |
+| `price` | Daily price |
+| `attention` | Public attention (activity) measure |
+| `sentiment` | News sentiment measure |
+| `event` | Event on that date, if any |
+| `event_description` | Short description of the event |
 
 Additional signals and models to combine with the information flow will be discussed later. Candidates include:
 - Technical indicators: moving averages, RSI and other oscillators, Bollinger Bands
@@ -82,14 +94,12 @@ The full design above is the ideal scope. Given data and time limits, we build i
 
 | # | Role | Responsibilities | Member |
 |---|---|---|---|
-| 1 | **Model validator & research lead** | Sets the common framework and the validation standards. Reviews each asset-class model independently: data checks (look-ahead bias, survivorship bias, timezone alignment), methodology review, statistical significance (t-stats, multiple-testing / data-snooping corrections), robustness to windows and thresholds, out-of-sample tests, reproducibility. Writes the validation section of the final report | TBD |
-| 2 | **Equities analyst** | S&P 500 data: prices, Wikipedia pageviews, GDELT company news, earnings dates and index changes | TBD |
-| 3 | **REITs analyst** | Choice of regional REITs, region-level GDELT data, FEMA/NOAA disasters, regional macro releases, Fed decisions | TBD |
-| 4 | **Commodities analyst** | Oil and gold prices, GDELT commodity news, GPR and EPU indices, OPEC+ decision calendar | TBD |
-| 5 | **Crypto analyst** | BTC/ETH prices, Wikipedia pageviews, Fear & Greed Index, crypto event list (hacks, collapses, ETF/SEC decisions) | TBD |
-| 6 | **Backtesting & data engineering** | Shared data pipeline (GDELT, Wikipedia API), common backtest engine and performance metrics, repo structure and code review | TBD |
-
-Each asset-class analyst builds and backtests the strategy on their own data using the shared engine. The model validator challenges every result before it goes into the report, and the backtesting owner makes sure results are comparable across classes.
+| 1 | **Team lead, data & model validator** | Prepares the data for all four asset classes and hands it to the analysts. At the end, validates and summarises the results | Mark |
+| 2 | **Equities analyst** | Analyses the data for S&P 500 stocks | TBD |
+| 3 | **REITs analyst** | Analyses the data for regional REITs | TBD |
+| 4 | **Commodities analyst** | Analyses the data for oil and gold | TBD |
+| 5 | **Crypto analyst** | Analyses the data for BTC and ETH | TBD |
+| 6 | **Backtesting** | Tests the analysts' work on historical data with chosen parameters and prepares the risk metrics | TBD |
 
 ## Repository structure (proposed)
 
@@ -152,7 +162,7 @@ uv add <package-name>
 
 - **Prices:** Yahoo Finance
 - **GDELT:** news volume and tone
-- **Wikipedia Pageviews API:** public attention
+- **Wikipedia Pageviews API:** public attention (data starts in mid-2015)
 - **SEC EDGAR:** earnings filings
 - **FEMA / NOAA:** natural disasters
 - **FRED:** macro data, Fed rates
