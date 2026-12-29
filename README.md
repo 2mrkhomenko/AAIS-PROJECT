@@ -60,7 +60,7 @@ The data sources are flexible and can be changed or extended as the work goes on
 
 1. **Prepare the data.** The team lead collects about 10 years of prices, attention, sentiment and events for all four asset classes and hands them to the analysts in one common format (see [Shared data format](#shared-data-format)).
 2. **Analyse the data.** Each analyst works on their own asset class: identifies abnormal activity and relevant events, and builds signals from them.
-3. **Backtest.** The analysis is tested on historical data with chosen parameters and compared with simple benchmarks (buy-and-hold, plain momentum). This step produces the risk metrics (Sharpe, Sortino, max drawdown, hit rate, turnover).
+3. **Backtest.** The analysis is tested on historical data with chosen parameters and compared with simple benchmarks (buy-and-hold, plain momentum). This step produces the risk metrics (Sharpe, Sortino, max drawdown, hit rate, turnover). Every trade (each buy or sell) costs 5 basis points (0.05%) in all four asset classes, and results are reported net of costs.
 4. **Validate and summarise.** The team lead validates the results (look-ahead and survivorship bias, statistical significance, robustness, out-of-sample tests) and brings them together.
 
 ### Shared data format
