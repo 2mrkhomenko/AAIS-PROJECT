@@ -11,7 +11,9 @@ import pandas as pd
 from openpyxl.styles import Alignment
 
 from . import events as ev
-from .web import disasters, earnings, fear_greed, pageviews, risk_indexes, yahoo
+from .web import (
+    disasters, early_eth, earnings, fear_greed, load_storms, pageviews, regional_macro, risk_indexes, storms, yahoo,
+)
 
 START, END = "2016-12-29", "2026-12-28"
 COLS = ["price", "attention", "sentiment", "event", "event_description"]
@@ -90,12 +92,16 @@ def equity(ticker, article, g):
     return finish(d, earnings(CIKS[ticker], START)), name
 
 
-def reit(ticker, region, g):
+def reit(ticker, region, g, noaa):
     px, name = yahoo(ticker, START, END)
     r, own = news(g, region).reindex(px.index), news(g, ticker).reindex(px.index)
     d = px.assign(attention=r["share"], sentiment=r["tone"], region_articles=r["articles"],
                   reit_articles=own["articles"], reit_tone=own["tone"])
-    return finish(d, ev.FED + disasters(*COUNTIES[region], START)), name
+    unemployment, houses, macro = regional_macro(region)
+    d["unemployment_rate"] = unemployment.reindex(d.index, method="ffill")
+    d["house_price_yoy"] = houses.reindex(d.index, method="ffill")
+    items = ev.FED + disasters(*COUNTIES[region], START) + storms(noaa, region, START) + macro
+    return finish(d, items + ev.SP500.get(ticker, [])), name
 
 
 def commodity(key, symbol, items, g, risk):
@@ -108,7 +114,11 @@ def commodity(key, symbol, items, g, risk):
 
 def crypto(key, symbol, article, items, g, binance, fng):
     px, name = yahoo(symbol, START, END)
-    d = px[["price"]].join(pageviews(article, START, END))
+    d = px[["price"]]
+    if str(d.index[0].date()) > START:  # Yahoo starts later for ETH
+        first = early_eth(START, d.index[0] - pd.Timedelta(days=1)).to_frame("price")
+        d = pd.concat([first.assign(price_source="Coin Metrics"), d.assign(price_source="Yahoo Finance")])
+    d = d.join(pageviews(article, START, END))
     n, own = news(g, "CRYPTO").reindex(d.index), news(g, key).reindex(d.index)
     d["sentiment"], d["crypto_articles"] = n["tone"], n["articles"]
     d["own_articles"], d["own_tone"] = own["articles"], own["tone"]
@@ -124,14 +134,18 @@ NOTES = [
     ("attention", "Stocks and crypto: daily views of the English Wikipedia page, without bots. REITs: GDELT articles about the region per 10,000 articles. Oil and gold: GDELT articles on the topic per 10,000 articles."),
     ("sentiment", "Average GDELT tone, weighted by number of articles; below zero is negative. Stocks: company news. REITs: news about the region. Crypto: all crypto news. Empty when there were no articles or GDELT has no file."),
     ("event", "Event type. If the market was closed, the event is on the next trading day and the original date is in the description."),
-    ("event_source", "Where the event date comes from. 'to check' means the date is not confirmed yet."),
+    ("event_source", "Where the event date comes from."),
+    ("unemployment_rate, house_price_yoy", "REITs only, from FRED. Metro unemployment (not seasonally adjusted, %) and yearly house price growth (%): S&P Case-Shiller, or the quarterly FHFA index for Houston. Each value starts on its release day, matched from the release calendar. Values are the current revised ones, so they can differ slightly from what was first published."),
+    ("Storm events", "NOAA storms with at least $1m property damage or one death in the region. Damage and death totals were published later, so do not use them as a signal on the event day. The latest NOAA months are not published yet."),
+    ("S&P 500 changes", "None of the 10 stocks joined or left the index in the period. CPT joined on 2022-04-04. SLG is not in the index now; its removal date was not found."),
+    ("price_source", "ETH only: Coin Metrics until 8 November 2017 (licence CC BY-NC 4.0), then Yahoo Finance."),
     ("region_articles, news_articles, ...", "Raw number of articles. GDELT collects fewer articles over time, so compare shares, not raw counts, across years."),
     ("reit_articles, reit_tone", "News that names the REIT itself. Very few articles, so the tone is often empty."),
     ("gpr, epu", "Geopolitical Risk Index (Caldara and Iacoviello) and US Economic Policy Uncertainty Index (Baker, Bloom and Davis). Recent values can be revised."),
     ("fear_greed", "Crypto Fear and Greed Index, from February 2018."),
     ("binance_close", "Second price source for checking, from August 2017."),
     ("Look-ahead", "Attention and sentiment for a day are known only after that day ends, so trade on them from the next day. Earnings 'after market close' also affect the next day."),
-    ("Missing GDELT days", "GDELT has no file for 2022-11-10, 2023-03-23 and 2025-06-14 to 2025-07-01. These cells are left empty."),
+    ("Missing GDELT days", "GDELT recorded nothing from 2025-06-15 to 2025-07-01, so these cells are empty. 2022-11-10, 2023-03-23 and 2025-06-14 were rebuilt from its 15-minute files, which cover only part of the day (88, 37 and 72 of 96), so raw article counts are too low on those days."),
     ("New York", "GDELT records most New York City news as New York State, so the SLG region covers the state."),
     ("Selection", "Stocks: 10 large companies from different sectors that were in the S&P 500 at the end of 2016. REITs: SLG New York, DEI Los Angeles, ESS San Francisco Bay Area, CPT Houston, CUZ Atlanta. Only companies still listed today are included, so there is some survivorship bias."),
 ]
@@ -157,10 +171,11 @@ def main(gkg, binance, out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     g = load_gkg(gkg)
+    noaa = load_storms(START)
     risk, fng = risk_indexes(), fear_greed()
     books = {
         "equities": {t: equity(t, a, g) for t, a in STOCKS.items()},
-        "reits": {t: reit(t, r, g) for t, r in REITS.items()},
+        "reits": {t: reit(t, r, g, noaa) for t, r in REITS.items()},
         "commodities": {
             "OIL": commodity("OIL", "CL=F", ev.OPEC, g, risk),
             "GOLD": commodity("GOLD", "GC=F", ev.FED, g, risk),

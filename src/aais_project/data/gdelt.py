@@ -12,7 +12,7 @@ import re
 import sys
 import time
 import zipfile
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 import requests
@@ -136,12 +136,41 @@ def one_day(args):
     path.write_text(json.dumps({"date": str(day), "total": total, "agg": agg}))
 
 
+def one_day_v2(day, out):
+    """Fill a day that has no daily file from the 15-minute GKG 2.0 files that do exist."""
+    base = BASE.replace("/gkg", "/gdeltv2")
+    names = [f"{day:%Y%m%d}{q // 4:02d}{q % 4 * 15:02d}00.gkg.csv.zip" for q in range(96)]
+    with ThreadPoolExecutor(8) as ex:
+        replies = [r for r in ex.map(lambda n: requests.get(f"{base}/{n}", timeout=120), names) if r.status_code == 200]
+    total, agg = 0, {}
+    for r in replies:
+        z = zipfile.ZipFile(io.BytesIO(r.content))
+        for raw in z.open(z.namelist()[0]):
+            c = raw.decode("utf-8", "replace").rstrip("\n").split("\t")
+            if len(c) < 16:
+                continue
+            total += 1
+            for k in matches(c[7], c[9], c[13].lower(), c[4].lower()):
+                a = agg.setdefault(k, [0, 0, 0.0])
+                a[0] += 1
+                a[1] += 1
+                a[2] += float(c[15].split(",")[0])
+    # On days that have both kinds of file (checked on 2022-11-09 and 2025-06-13), topic counts
+    # agree but the 15-minute files hold 1.315 times more articles in total.
+    total = round(total / 1.315)
+    d = {"date": str(day), "total": [total, total], "agg": agg, "files_15min": len(replies)}
+    (Path(out) / f"{day:%Y%m%d}.json").write_text(json.dumps(d))
+
+
 def main(start, end, out):
     Path(out).mkdir(parents=True, exist_ok=True)
     d0, d1 = dt.date.fromisoformat(start), dt.date.fromisoformat(end)
     days = [(d0 + dt.timedelta(i), out) for i in range((d1 - d0).days + 1)]
     with ProcessPoolExecutor(8) as ex:
         list(ex.map(one_day, days))
+    for day in (dt.date(2022, 11, 10), dt.date(2023, 3, 23), dt.date(2025, 6, 14)):
+        if d0 <= day <= d1 and json.loads((Path(out) / f"{day:%Y%m%d}.json").read_text()).get("missing"):
+            one_day_v2(day, out)
 
 
 if __name__ == "__main__":
